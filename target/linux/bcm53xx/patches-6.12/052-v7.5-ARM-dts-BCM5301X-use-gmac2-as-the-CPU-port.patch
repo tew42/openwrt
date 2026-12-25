@@ -1,0 +1,82 @@
+From 9e649e0daaa2ebefddb5911f3d6ec10ad56b68fa Mon Sep 17 00:00:00 2001
+From: Rosen Penev <rosenp@gmail.com>
+Date: Fri, 20 Nov 2026 16:26:01 -0800
+Subject: [PATCH] ARM: dts: BCM5301X: use gmac2 as the CPU port
+
+Port 8 is the switch's IMP port and connects to gmac2, which is present
+on all Northstar SoCs. Several boards with a single CPU port use port 5
+(gmac0) or port 7 (gmac1) instead. Switch them to port 8 and assign the
+nvram MAC address to gmac2:
+
+- AC87U: the MAC address is assigned to gmac0, but port 5 is disabled
+  and port 7 (gmac1) is the CPU port, so the interface that carries the
+  traffic never gets it.
+- SR400AC, Luxul, R6250 and Meraki MR26/MR32: port 5 is the CPU port.
+  R6250 had no nvram node, so add one. gmac0 got et0macaddr through the
+  SPROM fallback, which gmac2 (et2macaddr) would not.
+
+The Meraki port 5 fixed-link only repeated the bcm-ns.dtsi default, and
+bcm-ns.dtsi already describes the port 8 fixed-link and links port 8 to
+gmac2, so drop it.
+
+Boards that use several CPU ports, and boards whose MAC address is only
+known from the SPROM fallback (Buffalo WZR-600DHP2/WZR-1166DHP/
+WZR-1166DHP2, BCM953012ER), are left unchanged.
+
+Signed-off-by: Rosen Penev <rosenp@gmail.com>
+Link: https://lore.kernel.org/r/20261121002603.25254-22-rosenp@gmail.com
+Signed-off-by: Florian Fainelli <florian.fainelli@broadcom.com>
+[backport only the Netgear R6250 part]
+Signed-off-by: Thomas Winkler <tewinkler86@gmail.com>
+---
+ .../dts/broadcom/bcm4708-netgear-r6250.dts     | 18 ++++++++++++++++--
+ 1 file changed, 16 insertions(+), 2 deletions(-)
+
+--- a/arch/arm/boot/dts/broadcom/bcm4708-netgear-r6250.dts
++++ b/arch/arm/boot/dts/broadcom/bcm4708-netgear-r6250.dts
+@@ -26,6 +26,15 @@
+ 		      <0x88000000 0x08000000>;
+ 	};
+ 
++	nvram@1c080000 {
++		compatible = "brcm,nvram";
++		reg = <0x1c080000 0x180000>;
++
++		et0macaddr: et0macaddr {
++			#nvmem-cell-cells = <1>;
++		};
++	};
++
+ 	leds {
+ 		compatible = "gpio-leds";
+ 
+@@ -83,6 +92,11 @@
+ 	};
+ };
+ 
++&gmac2 {
++	nvmem-cells = <&et0macaddr 0>;
++	nvmem-cell-names = "mac-address";
++};
++
+ &usb3 {
+ 	vcc-gpio = <&chipcommon 0 GPIO_ACTIVE_HIGH>;
+ };
+@@ -120,7 +134,7 @@
+ 		};
+ 
+ 		port@5 {
+-			label = "cpu";
++			status = "disabled";
+ 		};
+ 
+ 		port@7 {
+@@ -128,7 +142,7 @@
+ 		};
+ 
+ 		port@8 {
+-			status = "disabled";
++			label = "cpu";
+ 		};
+ 	};
+ };
