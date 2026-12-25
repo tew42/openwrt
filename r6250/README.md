@@ -78,7 +78,8 @@ sed -i '/fallback/d' /etc/sysupgrade.conf
 Netgear R6250 v1 (BCM53011 rev 2), OpenWrt 25.12.7 with the device tree
 swapped, on 2026-12-25:
 
-- All ports run over eth2. MAC address, DHCP lease and settings are unchanged.
+- All ports are attached to eth2. lan1 and lan2 were in use; lan3, lan4 and wan
+  had no link. MAC address, DHCP lease and settings are unchanged.
 - `tcpdump -i lan1 ether dst 01:80:c2:00:00:00` shows every BPDU: 7 in 15 s on
   lan1, 8 in 15 s on lan2, at one per 2 s.
 - `lan2test.sh` puts a second link to the same STP network (lan2) in the
